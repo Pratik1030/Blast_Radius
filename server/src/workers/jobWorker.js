@@ -3,6 +3,7 @@ import Repo from "../models/repo.js";
 import { analyzeRepository } from "../services/analysis/analyzeRepository.js";
 import { buildDependencyGraph } from "../services/analysis/graphBuilder.js";
 import { persistDependencyGraph } from "../services/analysis/graphPersistenceService.js";
+import { analyzeServiceImpacts } from "../services/analysis/impactAnalysisService.js";
 
 import {
     downloadAndExtractRepo,
@@ -74,6 +75,7 @@ const processNextJob = async () => {
 
         // Stage 3: Build dependency graph.
         const graph = buildDependencyGraph(analysis);
+        const impactAnalysis = analyzeServiceImpacts(graph);
 
         await Job.updateOne(
             { _id: job._id, tenantId: job.tenantId },
@@ -104,6 +106,7 @@ const processNextJob = async () => {
                     progress: 100,
                     status: "completed",
                     completedAt: new Date(),
+                    impactAnalysis,
                 },
             }
         );

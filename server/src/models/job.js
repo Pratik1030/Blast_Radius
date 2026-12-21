@@ -57,6 +57,10 @@ const jobSchema = new mongoose.Schema(
             trim: true,
             maxlength: 2000,
         },
+        impactAnalysis: {
+            type: mongoose.Schema.Types.Mixed,
+            default: null,
+        },
     },
     { timestamps: true }
 );

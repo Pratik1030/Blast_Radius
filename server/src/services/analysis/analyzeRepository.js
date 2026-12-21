@@ -4,7 +4,10 @@ import path from "node:path";
 
 import { analyzeComposeFile } from "./composeAnalyzer.js";
 import { analyzeExpressRoutes } from "./routeAnalyzer.js";
-import { analyzeHttpDependencies } from "./dependencyAnalyzer.js";
+import {
+    analyzeHttpDependencies,
+    analyzeDatabaseDependencies,
+} from "./dependencyAnalyzer.js";
 
 const SUPPORTED_EXTENSIONS = new Set([
     ".js",
@@ -24,9 +27,20 @@ const IGNORED_DIRECTORIES = new Set([
     "vendor",
 ]);
 
+const isTestFile = (filePath) => {
+    const fileName = path.basename(filePath);
+
+    return (
+        /\.(test|spec)\.(js|jsx|mjs|cjs|ts|tsx)$/i.test(fileName) ||
+        filePath.split(path.sep).includes("__tests__")
+    );
+};
+
 const collectSourceFiles = async (directory) => {
     const files = [];
-    const entries = await fs.readdir(directory, { withFileTypes: true });
+    const entries = await fs.readdir(directory, {
+        withFileTypes: true,
+    });
 
     for (const entry of entries) {
         const fullPath = path.join(directory, entry.name);
@@ -35,13 +49,19 @@ const collectSourceFiles = async (directory) => {
 
         if (entry.isDirectory()) {
             if (IGNORED_DIRECTORIES.has(entry.name)) continue;
-            files.push(...await collectSourceFiles(fullPath));
+
+            files.push(
+                ...await collectSourceFiles(fullPath)
+            );
+
             continue;
         }
 
         if (
             entry.isFile() &&
-            SUPPORTED_EXTENSIONS.has(path.extname(entry.name).toLowerCase())
+            SUPPORTED_EXTENSIONS.has(
+                path.extname(entry.name).toLowerCase()
+            )
         ) {
             files.push(fullPath);
         }
@@ -50,12 +70,37 @@ const collectSourceFiles = async (directory) => {
     return files;
 };
 
+const normalize = (value) =>
+    String(value || "")
+        .replace(/\\/g, "/")
+        .replace(/^\.\//, "")
+        .replace(/\/$/, "")
+        .toLowerCase();
+
+const belongsToService = (filePath, service) => {
+    const file = normalize(filePath);
+    const root = normalize(service.rootPath);
+
+    if (root && root !== ".") {
+        return file === root || file.startsWith(`${root}/`);
+    }
+
+    return file.split("/")[0] === normalize(service.key);
+};
+
 export const analyzeRepository = async (sourceDir) => {
     const composeResult = await analyzeComposeFile(sourceDir);
-    const sourceFiles = await collectSourceFiles(sourceDir);
+
+    const allSourceFiles = await collectSourceFiles(sourceDir);
+
+    const testFiles = allSourceFiles.filter(isTestFile);
+    const sourceFiles = allSourceFiles.filter(
+        (file) => !isTestFile(file)
+    );
 
     const endpoints = [];
     const httpDependencies = [];
+    const databaseDependencies = [];
     const analysisErrors = [];
 
     for (const filePath of sourceFiles) {
@@ -73,6 +118,10 @@ export const analyzeRepository = async (sourceDir) => {
             httpDependencies.push(
                 ...analyzeHttpDependencies(source, sourceFile)
             );
+
+            databaseDependencies.push(
+                ...analyzeDatabaseDependencies(source, sourceFile)
+            );
         } catch (error) {
             analysisErrors.push({
                 sourceFile,
@@ -81,14 +130,30 @@ export const analyzeRepository = async (sourceDir) => {
         }
     }
 
+    const services = composeResult.services.map((service) => ({
+        ...service,
+        hasTests: testFiles.some((filePath) => {
+            const relativePath = path.relative(sourceDir, filePath)
+                .split(path.sep)
+                .join("/");
+
+            return belongsToService(relativePath, service);
+        }),
+    }));
+
     return {
-        services: composeResult.services,
+        services,
         serviceDependencies: composeResult.dependencies,
         composeFile: composeResult.composeFile,
         endpoints,
         httpDependencies,
-        scannedFiles: sourceFiles.length,
+        databaseDependencies,
+        testFiles: testFiles.map((filePath) =>
+            path.relative(sourceDir, filePath)
+                .split(path.sep)
+                .join("/")
+        ),
+        scannedFiles: allSourceFiles.length,
         analysisErrors,
     };
 };
-

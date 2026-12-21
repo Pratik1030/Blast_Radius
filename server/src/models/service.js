@@ -28,7 +28,7 @@ const serviceSchema = new mongoose.Schema(
         },
         type: {
             type: String,
-            enum: ["frontend", "backend", "worker", "api", "library", "unknown"],
+            enum: ["frontend", "backend", "worker", "api", "database", "library", "unknown"],
             default: "unknown",
         },
         rootPath: {

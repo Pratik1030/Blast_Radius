@@ -29,13 +29,14 @@ const extractHost = (url) => {
     }
 };
 
-export const analyzeHttpDependencies = (source, sourceFile) => {
-    const ast = parse(source, {
-        sourceType: "unambiguous",
-        errorRecovery: true,
-        plugins: ["jsx", "typescript", "decorators-legacy"],
-    });
+const parseSource = (source) => parse(source, {
+    sourceType: "unambiguous",
+    errorRecovery: true,
+    plugins: ["jsx", "typescript", "decorators-legacy"],
+});
 
+export const analyzeHttpDependencies = (source, sourceFile) => {
+    const ast = parseSource(source);
     const dependencies = [];
 
     traverse(ast, {
@@ -44,16 +45,12 @@ export const analyzeHttpDependencies = (source, sourceFile) => {
             let urlNode;
             let method = "GET";
 
-            // fetch("https://...")
             if (
                 callee.type === "Identifier" &&
                 callee.name === "fetch"
             ) {
                 urlNode = node.arguments[0];
-            }
-
-            // axios.get("https://...")
-            else if (callee.type === "MemberExpression") {
+            } else if (callee.type === "MemberExpression") {
                 const objectName = callee.object.name;
                 const methodName = callee.property.name?.toLowerCase();
 
@@ -77,6 +74,47 @@ export const analyzeHttpDependencies = (source, sourceFile) => {
                 method,
                 url,
                 host: extractHost(url),
+            });
+        },
+    });
+
+    return dependencies;
+};
+
+export const analyzeDatabaseDependencies = (source, sourceFile) => {
+    const ast = parseSource(source);
+    const dependencies = [];
+    const mongooseNames = new Set();
+
+    traverse(ast, {
+        ImportDeclaration({ node }) {
+            if (node.source.value !== "mongoose") return;
+
+            for (const specifier of node.specifiers) {
+                if (specifier.type === "ImportDefaultSpecifier") {
+                    mongooseNames.add(specifier.local.name);
+                }
+            }
+        },
+
+        CallExpression({ node }) {
+            const callee = node.callee;
+
+            if (
+                callee.type !== "MemberExpression" ||
+                callee.computed ||
+                callee.property.name !== "connect" ||
+                callee.object.type !== "Identifier" ||
+                !mongooseNames.has(callee.object.name)
+            ) {
+                return;
+            }
+
+            dependencies.push({
+                sourceFile,
+                lineNumber: node.loc.start.line,
+                technology: "mongodb",
+                connection: "mongoose.connect",
             });
         },
     });
