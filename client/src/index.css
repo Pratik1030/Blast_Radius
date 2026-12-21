@@ -1,0 +1,143 @@
+:root {
+  /* Core Palette */
+  --bg-main: #0b1020;
+  --bg-sidebar: #111827;
+  --bg-card: #172235;
+  --bg-elevated: #1e2b40;
+  --bg-input: #0f172a;
+  --bg-hover: #1a2740;
+
+  /* Borders */
+  --border-subtle: #26364d;
+  --border-strong: #334866;
+
+  /* Actions & Selection */
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --nav-selected: #1e3a8a;
+
+  /* Text */
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  /* Accents & Graph */
+  --accent-blue: #3b82f6;
+  --accent-sky: #60a5fa;
+  --accent-cyan: #22d3ee;
+  --accent-violet: #8b7cf6;
+  --accent-green: #22c55e;
+  --accent-amber: #f5b942;
+  --accent-orange: #f97316;
+  --accent-red: #ef4444;
+
+  /* Status Tints */
+  --tint-blue: rgba(59, 130, 246, 0.14);
+  --tint-sky: rgba(96, 165, 250, 0.14);
+  --tint-cyan: rgba(34, 211, 238, 0.12);
+  --tint-green: rgba(34, 197, 94, 0.14);
+  --tint-amber: rgba(245, 185, 66, 0.14);
+  --tint-orange: rgba(249, 115, 22, 0.14);
+  --tint-red: rgba(239, 68, 68, 0.14);
+  --tint-slate: rgba(148, 163, 184, 0.14);
+
+  /* Typography */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    Oxygen, Ubuntu, Cantarell, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, 'Liberation Mono', monospace;
+
+  /* Radii & Shadows */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.55);
+
+  /* Layout */
+  --sidebar-width: 248px;
+  --topbar-height: 60px;
+
+  color-scheme: dark;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-primary);
+  background-color: var(--bg-main);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  width: 100%;
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+}
+
+a {
+  color: var(--accent-sky);
+  text-decoration: none;
+}
+
+a:hover {
+  color: #93c5fd;
+  text-decoration: underline;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+code,
+.mono {
+  font-family: var(--font-mono);
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-sky);
+  outline-offset: 2px;
+}
+
+/* Custom thin scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-main);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-subtle);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
