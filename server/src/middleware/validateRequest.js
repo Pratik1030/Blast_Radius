@@ -1,6 +1,6 @@
-const validateRequest = (schema) => {
+const validateRequest = (schema, target = "body") => {
     return (req, res, next) => {
-        const result = schema.safeParse(req.body);
+        const result = schema.safeParse(req[target]);
 
         if (!result.success) {
             const details = result.error.issues.map((issue) => ({
@@ -15,7 +15,12 @@ const validateRequest = (schema) => {
             });
         }
 
-        req.body = result.data;
+        if (target === "body") {
+            req.body = result.data;
+        } else {
+            req.validated ??= {};
+            req.validated[target] = result.data;
+        }
         next();
     };
 };

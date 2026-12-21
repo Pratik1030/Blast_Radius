@@ -3,6 +3,9 @@ import helmet from "helmet";
 import cors from "cors";
 import errorMiddleware from "./middleware/errorMiddleware.js";
 import authRoutes from "./routes/auth/authRoutes.js";
+import repoRoutes from "./routes/repo/repoRoutes.js";
+import jobRoutes from "./routes/job/jobRoutes.js";
+
 const app = express();
 
 // 1. Security headers
@@ -31,6 +34,9 @@ app.get("/api/v1/health", (req, res) => {
 });
 
 app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/repos", repoRoutes);
+app.use("/api/v1", jobRoutes);
+
 // 5. Handle unknown routes
 app.use((req, res) => {
   res.status(404).json({
@@ -42,5 +48,6 @@ app.use((req, res) => {
   });
 });
 app.use(errorMiddleware);
+
 
 export default app;
