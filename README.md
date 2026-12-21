@@ -242,6 +242,10 @@ Frontend (optional, `client/.env`):
 |---|---|---|
 | `VITE_API_BASE_URL` | `/api/v1` | API base URL; set to the full backend URL, including `/api/v1`, when hosted separately |
 
+## Credentials for live Demonstration Link 
+Email address : pratikpawaskar30@gmail.com
+Password : Pratik@1030
+
 ## 14. Running Locally
 
 ```bash
@@ -329,6 +333,8 @@ There are no automated tests for the frontend, repository/job APIs, cross-tenant
 ## 18. AI-Assisted Development: Code0
 
 The activities below come from the author's development records. Code0 logs are not stored in this repository, so they cannot be independently confirmed from it. "Verification" means what the current code and tests show.
+
+Use the following link for detailed documentation : https://drive.google.com/drive/folders/1Tg83I1de2MjbilXiS4bXerykvmhsd054?huid=PFX6qpSGArp2x9WU0maspA
 
 ### Activity 1: Architecture review
 
