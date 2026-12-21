@@ -26,3 +26,5 @@ server/uploads/
 
 # Test coverage
 coverage/
+
+*.pdf
